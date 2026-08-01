@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ローマ字識別トレーニング</title>
+    <style>
+        /* カラーテーマの定義 */
+        :root {
+            --bg-color: #f0f2f5;
+            --container-bg: white;
+            --text-color: #333;
+            --sub-text: #666;
+            --box-bg: #e8f0fe;
+            --btn-border: #dadce0;
+            --btn-text: #3c4043;
+            --btn-hover: #f8f9fa;
+        }
+
+        /* 1. クールブルー（デフォルト） */
+        .theme-blue {
+            --bg-color: #e0f2fe;
+            --container-bg: #ffffff;
+            --text-color: #0f172a;
+            --sub-text: #475569;
+            --box-bg: #bae6fd;
+            --btn-border: #cbd5e1;
+            --btn-text: #1e293b;
+            --btn-hover: #f1f5f9;
+        }
+
+        /* 2. サクラピンク */
+        .theme-pink {
+            --bg-color: #ffe4e6;
+            --container-bg: #ffffff;
+            --text-color: #4c0519;
+            --sub-text: #881337;
+            --box-bg: #fecdd3;
+            --btn-border: #fda4af;
+            --btn-text: #4c0519;
+            --btn-hover: #fff1f2;
+        }
+
+        /* 3. ダークモード（文字に集中しやすい） */
+        .theme-dark {
+            --bg-color: #0f172a;
+            --container-bg: #1e293b;
+            --text-color: #f8fafc;
+            --sub-text: #94a3b8;
+            --box-bg: #334155;
+            --btn-border: #475569;
+            --btn-text: #f8fafc;
+            --btn-hover: #475569;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s;
+        }
+        #game-container {
+            background-color: var(--container-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        h1 {
+            color: var(--text-color);
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        #score-board {
+            font-size: 18px;
+            color: var(--sub-text);
+            margin-bottom: 20px;
+        }
+        #question-box {
+            background-color: var(--box-bg);
+            border-radius: 12px;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            transition: background-color 0.3s;
+        }
+        #hiragana {
+            font-size: 72px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin: 0;
+        }
+        /* テーマごとの文字色調整（見やすさ重視） */
+        .theme-pink #hiragana { color: #e11d48; }
+        .theme-dark #hiragana { color: #38bdf8; }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .choice-btn {
+            background-color: transparent;
+            border: 2px solid var(--btn-border);
+            border-radius: 8px;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--btn-text);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice-btn:hover {
+            background-color: var(--btn-hover);
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        #message {
+            height: 24px;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .correct { color: #52c41a; }
+        .wrong { color: #f5222d; }
+
+        /* テーマ切り替えボタンのエリア */
+        #theme-selector {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .theme-btn {
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-blue { background-color: #bae6fd; color: #0369a1; }
+        .btn-pink { background-color: #fecdd3; color: #b91c1c; }
+        .btn-dark { background-color: #334155; color: #f8fafc; }
+    </style>
+</head>
+<body class="theme-blue"> <!-- 初期状態はブルー -->
+
+<!-- テーマ変更ボタン（画面上部に配置） -->
+<div id="theme-selector">
+    <button class="theme-btn btn-blue" onclick="changeTheme('theme-blue')">ブルー</button>
+    <button class="theme-btn btn-pink" onclick="changeTheme('theme-pink')">ピンク</button>
+    <button class="theme-btn btn-dark" onclick="changeTheme('theme-dark')">ダーク</button>
+</div>
+
+<div id="game-container">
+    <h1>ローマ字ハヤヨミ訓練</h1>
+    <div id="score-board">スコア: <span id="score">0</span></div>
+    
+    <div id="question-box">
+        <p id="hiragana">あ</p>
+    </div>
+
+    <div class="choices-grid">
+        <button class="choice-btn" onclick="checkAnswer(0)">A</button>
+        <button class="choice-btn" onclick="checkAnswer(1)">I</button>
+        <button class="choice-btn" onclick="checkAnswer(2)">U</button>
+        <button class="choice-btn" onclick="checkAnswer(3)">E</button>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    // 訓練データ
+    const quizData = [
+        { h: 'あ', r: 'A' }, { h: 'い', r: 'I' }, { h: 'う', r: 'U' }, { h: 'え', r: 'E' }, { h: 'お', r: 'O' },
+        { h: 'か', r: 'KA' }, { h: 'き', r: 'KI' }, { h: 'く', r: 'KU' }, { h: 'け', r: 'KE' }, { h: 'こ', r: 'KO' },
+        { h: 'さ', r: 'SA' }, { h: 'し', r: 'SI' }, { h: 'す', r: 'SU' }, { h: 'せ', r: 'SE' }, { h: 'そ', r: 'SO' },
+        { h: 'た', r: 'TA' }, { h: 'ち', r: 'TI' }, { h: 'つ', r: 'TU' }, { h: 'て', r: 'TE' }, { h: 'と', r: 'TO' },
+        { h: 'な', r: 'NA' }, { h: 'に', r: 'NI' }, { h: 'ぬ', r: 'NU' }, { h: 'ね', r: 'NE' }, { h: 'の', r: 'NO' },
+        { h: 'は', r: 'HA' }, { h: 'ひ', r: 'HI' }, { h: 'ふ', r: 'FU' }, { h: 'へ', r: 'HE' }, { h: 'ほ', r: 'HO' },
+        { h: 'ま', r: 'MA' }, { h: 'み', r: 'MI' }, { h: 'む', r: 'MU' }, { h: 'め', r: 'ME' }, { h: 'も', r: 'MO' },
+        { h: 'や', r: 'YA' }, { h: 'ゆ', r: 'YU' }, { h: 'よ', r: 'YO' },
+        { h: 'ら', r: 'RA' }, { h: 'り', r: 'RI' }, { h: 'る', r: 'RU' }, { h: 'れ', r: 'RE' }, { h: 'ろ', r: 'RO' },
+        { h: 'わ', r: 'WA' }, { h: 'ん', r: 'NN' }
+    ];
+
+    const allRomaji = quizData.map(item => item.r);
+
+    let currentQuestion = {};
+    let currentChoices = [];
+    let score = 0;
+
+    // テーマ切り替え関数
+    function changeTheme(themeName) {
+        document.body.className = themeName;
+    }
+
+    function nextQuestion() {
+        document.getElementById('message').innerText = '';
+        
+        currentQuestion = quizData[Math.floor(Math.random() * quizData.length)];
+        document.getElementById('hiragana').innerText = currentQuestion.h;
+
+        let choices = [currentQuestion.r];
+        while(choices.length < 4) {
+            let randomR = allRomaji[Math.floor(Math.random() * allRomaji.length)];
+            if(!choices.includes(randomR)) {
+                choices.push(randomR);
+            }
+        }
+
+        currentChoices = choices.sort(() => Math.random() - 0.5);
+
+        const buttons = document.querySelectorAll('.choice-btn');
+        buttons.forEach((btn, index) => {
+            btn.innerText = currentChoices[index];
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const messageEl = document.getElementById('message');
+        if (currentChoices[selectedIndex] === currentQuestion.r) {
+            score++;
+            document.getElementById('score').innerText = score;
+            messageEl.className = 'correct';
+            messageEl.innerText = '〇 正解！';
+            setTimeout(nextQuestion, 500);
+        } else {
+            messageEl.className = 'wrong';
+            messageEl.innerText = `× 違うよ！「${currentQuestion.h}」は「${currentQuestion.r}」`;
+        }
+    }
+
+    nextQuestion();
+</script>
+
+</body>
+</html>
